@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { cborDecode } from "../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../src/cbor-encode.ts";
 
-import { formElementsToZodObject, mapToZodObject } from "../src/data.ts";
+import { formToZodObject, mapToZodObject } from "../src/data.ts";
 import { epochSecondsToLocal } from "../src/dates.ts";
 import { Status, statusState } from "../src/status.tsx";
 import { uArticle, useArticle } from "../src/use-article.ts";
@@ -25,6 +25,8 @@ export const WriteArticle = () => {
 
   const [status, setStatus] = useState(statusState());
 
+  if (!article) return null;
+
   const publishedNull = (event: Event): void => {
     event.preventDefault();
     setArticle({ ...article, published: null });
@@ -44,7 +46,7 @@ export const WriteArticle = () => {
     const form = event.currentTarget as HTMLFormElement;
 
     if (article.id) {
-      const sprI = formElementsToZodObject(form.elements, uArticle);
+      const sprI = formToZodObject(form, uArticle);
       if (!sprI.success) {
         setStatus(statusState(sprI.error.message));
         return;
@@ -69,7 +71,7 @@ export const WriteArticle = () => {
           setStatus(statusState(String(e.message || e), "error"));
         });
     } else {
-      const sprU = formElementsToZodObject(form.elements, uArticle);
+      const sprU = formToZodObject(form, uArticle);
       if (!sprU.success) {
         setStatus(statusState(sprU.error.message));
         return;
@@ -89,12 +91,10 @@ export const WriteArticle = () => {
     <>
       <h1>Article{article.id && ": " + String(article.id).padStart(4, "0")}</h1>
       <form onSubmit={submit}>
-        <textarea required name="words" rows={7}>
-          {article.words}
-        </textarea>
+        <textarea required name="words" rows={7} defaultValue={article.words} />
 
         <div>
-          Published timestamp.{" "}
+          Published.{" "}
           {article.published !== null ? (
             <>
               <button type="button" className="danger" onClick={publishedNull}>
@@ -103,7 +103,7 @@ export const WriteArticle = () => {
               <input
                 type="datetime-local"
                 name="published"
-                value={epochSecondsToLocal(article.published)}
+                defaultValue={epochSecondsToLocal(article.published)}
               />
             </>
           ) : (
@@ -118,7 +118,7 @@ export const WriteArticle = () => {
 
         <label>
           Title
-          <input type="text" name="title" value={article.title || ""} />
+          <input type="text" name="title" defaultValue={article.title || ""} />
         </label>
 
         <Status {...status} />

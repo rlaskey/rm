@@ -3,31 +3,47 @@ import { useState } from "preact/hooks";
 import { cborDecode } from "../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../src/cbor-encode.ts";
 
-import {
-  dbFile,
-  formElementsToZodObject,
-  mapToZodObject,
-} from "../src/data.ts";
+import { dbFile, formToZodObject, mapToZodObject } from "../src/data.ts";
+import { epochSecondsToLocal, epochSecondsToUTC } from "../src/dates.ts";
 import { Status, statusState } from "../src/status.tsx";
 import { useFile } from "../src/use-file.ts";
-import { DisplayFile } from "../src/files.tsx";
+import { DisplayFile, GpsLinks } from "../src/files.tsx";
 import { UploadFile } from "./w-file/upload-file.tsx";
 import { SupportedMapsCBOR } from "../../src/cbor.ts";
 
 export const WriteFile = () => {
-  const { file, setFile } = useFile();
+  const { file, setFile } = useFile("/3/file/");
   if (!file?.id) return;
 
   const [status, setStatus] = useState(statusState());
+
+  const createdNull = (event: Event): void => {
+    event.preventDefault();
+    setFile({ ...file, created: null });
+  };
+
+  const createdMeow = (event: Event): void => {
+    event.preventDefault();
+    setFile({
+      ...file,
+      created: BigInt(Math.floor(new Date().getTime() / 1000)),
+    });
+  };
 
   const submit = (event: Event) => {
     event.preventDefault();
     setStatus(statusState(""));
     const form = event.currentTarget as HTMLFormElement;
 
-    const sprI = formElementsToZodObject(
-      form.elements,
-      dbFile.pick({ title: true }),
+    const sprI = formToZodObject(
+      form,
+      dbFile.pick({
+        title: true,
+        name: true,
+        created: true,
+        show_created: true,
+        show_gps: true,
+      }),
     );
     if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
@@ -56,8 +72,60 @@ export const WriteFile = () => {
       <form onSubmit={submit}>
         <label>
           Title
-          <input type="text" name="title" value={file.title as string} />
+          <input type="text" name="title" defaultValue={file.title as string} />
         </label>
+
+        <label>
+          Name
+          <input type="text" name="name" defaultValue={file.name || ""} />
+        </label>
+
+        <div>
+          Created{" "}
+          <select
+            className="inline"
+            name="show_created"
+            value={file.show_created == null ? "" : String(file.show_created)}
+          >
+            <option value="">Show?</option>
+            <option value="0">Hidden</option>
+            <option value="1">Shown</option>
+          </select>{" "}
+          {file.created != null ? (
+            <>
+              <button type="button" className="danger" onClick={createdNull}>
+                Clear
+              </button>
+              {epochSecondsToUTC(file.created)} UTC
+              <input
+                type="datetime-local"
+                name="created"
+                defaultValue={epochSecondsToLocal(file.created)}
+              />
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={createdMeow}>
+                Set
+              </button>
+              <input type="text" name="created" value="" readOnly />
+            </>
+          )}
+        </div>
+
+        <div>
+          GPS{" "}
+          <select
+            className="inline"
+            name="show_gps"
+            value={file.show_gps == null ? "" : String(file.show_gps)}
+          >
+            <option value="">Show?</option>
+            <option value="0">Hidden</option>
+            <option value="1">Shown</option>
+          </select>
+        </div>
+        <GpsLinks {...file} />
 
         <Status {...status} />
         <p>

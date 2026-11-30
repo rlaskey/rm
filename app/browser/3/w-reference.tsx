@@ -3,11 +3,7 @@ import { useState } from "preact/hooks";
 import { cborDecode } from "../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../src/cbor-encode.ts";
 
-import {
-  dbReference,
-  formElementsToZodObject,
-  mapToZodObject,
-} from "../src/data.ts";
+import { dbReference, formToZodObject, mapToZodObject } from "../src/data.ts";
 import { Status, statusState } from "../src/status.tsx";
 import { useReference } from "../src/use-reference.ts";
 
@@ -36,10 +32,7 @@ export const WriteReference = () => {
     const form = event.currentTarget as HTMLFormElement;
 
     if (reference?.id) {
-      const sprI = formElementsToZodObject(
-        form.elements,
-        dbReference.omit({ id: true }),
-      );
+      const sprI = formToZodObject(form, dbReference.omit({ id: true }));
       if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
       fetch(
@@ -60,10 +53,7 @@ export const WriteReference = () => {
           setStatus(statusState(String(e.message || e), "error"));
         });
     } else {
-      const sprI = formElementsToZodObject(
-        form.elements,
-        dbReference.omit({ id: true }),
-      );
+      const sprI = formToZodObject(form, dbReference.omit({ id: true }));
       if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
       fetch("/3/reference", cborRequestInit(sprI.data))
@@ -83,7 +73,12 @@ export const WriteReference = () => {
       <form onSubmit={submit}>
         <label>
           Name
-          <input type="text" required name="name" value={reference?.name} />
+          <input
+            type="text"
+            required
+            name="name"
+            defaultValue={reference?.name}
+          />
         </label>
 
         <Status {...status} />

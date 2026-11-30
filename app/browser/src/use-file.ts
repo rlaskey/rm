@@ -9,7 +9,7 @@ import { cborDecode } from "../../src/cbor-decode.ts";
 
 import { dbFile, mapToZodObject } from "./data.ts";
 
-export const useFile = () => {
+export const useFile = (prefix: string = "/2/file/") => {
   const [file, setFile] = useState<z.infer<typeof dbFile> | null>(null);
 
   const route = useRoute();
@@ -17,7 +17,7 @@ export const useFile = () => {
 
   useEffect(() => {
     if (route.params.id) {
-      fetch("/2/file/" + route.params.id).then(async (res) => {
+      fetch(prefix + route.params.id).then(async (res) => {
         const r = cborDecode(await res.bytes()) as SupportedMapsCBOR;
         const spr = mapToZodObject(r.get("file") as SupportedMapsCBOR, dbFile);
         if (!spr.success) throw new Error(spr.error.message);

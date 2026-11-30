@@ -6,11 +6,7 @@ import { cborDecode } from "../../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../../src/cbor-encode.ts";
 import type { SupportedMapsCBOR } from "../../../src/cbor.ts";
 
-import {
-  dbURL,
-  formElementsToZodObject,
-  mapToZodObject,
-} from "../../src/data.ts";
+import { dbURL, formToZodObject, mapToZodObject } from "../../src/data.ts";
 import { Status, statusState } from "../../src/status.tsx";
 
 export const LabeledURLs = (props: {
@@ -24,8 +20,8 @@ export const LabeledURLs = (props: {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
 
-    const sprI = formElementsToZodObject(
-      form.elements,
+    const sprI = formToZodObject(
+      form,
       dbURL.partial({ id: true, reference_id: true }),
     );
     if (!sprI.success) throw new Error(sprI.error.message);
@@ -33,10 +29,7 @@ export const LabeledURLs = (props: {
     const payload = new Map<string, unknown>([
       ...Object.entries(sprI.data),
       ["reference_id", props.referenceId],
-      [
-        "originalId",
-        (form.elements.namedItem("originalId") as HTMLFormElement).value,
-      ],
+      ["originalId", new FormData(form).get("originalId")],
     ]);
 
     fetch("/3/url", cborRequestInit(payload))
@@ -66,11 +59,12 @@ export const LabeledURLs = (props: {
           <input type="hidden" name="originalId" value={u.id} />
 
           <label>
-            URL <input type="url" name="id" value={u.id} />
+            URL <input type="url" name="id" defaultValue={u.id} />
           </label>
 
           <label>
-            Label <input type="text" name="label" value={u.label ?? ""} />
+            Label{" "}
+            <input type="text" name="label" defaultValue={u.label ?? ""} />
           </label>
           <p>
             <button type="submit">Save</button>
@@ -84,11 +78,11 @@ export const LabeledURLs = (props: {
         <input type="hidden" name="originalId" value="" />
 
         <label>
-          URL <input type="url" name="id" value="" />
+          URL <input type="url" name="id" defaultValue="" />
         </label>
 
         <label>
-          Label <input type="text" name="label" value="" />
+          Label <input type="text" name="label" defaultValue="" />
         </label>
 
         <p>

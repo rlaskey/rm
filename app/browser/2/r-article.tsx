@@ -4,6 +4,7 @@ import { useArticle } from "../src/use-article.ts";
 
 export const ReadArticle = () => {
   const { article, references, articles } = useArticle();
+  if (!article) return null;
 
   return (
     <>

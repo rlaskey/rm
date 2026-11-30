@@ -2,7 +2,12 @@ import { compose, Middleware } from "../../src/framework.ts";
 
 import { insertArticle, updateArticle } from "./article.ts";
 import { doBackup } from "./backup.ts";
-import { insertFile, updateFileBytes, updateFileMeta } from "./file.ts";
+import {
+  getFile,
+  insertFile,
+  updateFileBytes,
+  updateFileMeta,
+} from "./file.ts";
 import {
   articlePair,
   articlePairDelete,
@@ -22,6 +27,10 @@ const block: Middleware = async (ctx, next) => {
 const router: Middleware = async (ctx, next) => {
   if (ctx.req.method === "GET") {
     if (ctx.url.pathname.startsWith("/w")) return await w(ctx, next);
+
+    if (ctx.url.pathname.startsWith("/3/file/")) {
+      return await getFile(ctx, next);
+    }
 
     if (ctx.url.pathname === "/3/backup") {
       return await doBackup(ctx, next);

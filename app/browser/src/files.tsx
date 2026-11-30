@@ -3,7 +3,33 @@ import { z } from "zod";
 import { type LocationHook } from "preact-iso/router";
 
 import { dbFile } from "./data.ts";
+import { epochSecondsToLocal, epochSecondsToUTC } from "../src/dates.ts";
 import { SELECT_LIMIT } from "./site.ts";
+
+export const GpsLinks = (props: z.infer<typeof dbFile>) => {
+  if (props.lat == null || props.lng == null) return;
+
+  return (
+    <p>
+      <strong>GPS</strong> {props.lat.toFixed(6)}, {props.lng.toFixed(6)}.{" "}
+      <a
+        href={`https://www.openstreetmap.org/?mlat=${props.lat}&mlng=${props.lng}#map=17/${props.lat}/${props.lng}`}
+        target="_blank"
+        rel="noopener"
+      >
+        OpenStreetMap
+      </a>
+      .{" "}
+      <a
+        href={`https://maps.apple.com/?ll=${props.lat},${props.lng}&z=17`}
+        target="_blank"
+        rel="noopener"
+      >
+        Apple Maps
+      </a>
+    </p>
+  );
+};
 
 export const DisplayFile = (props: z.infer<typeof dbFile>) => {
   const imageCycle = (event: Event) => {
@@ -42,6 +68,13 @@ export const DisplayFile = (props: z.infer<typeof dbFile>) => {
             <a href={"/2/bytes/" + props.id}>Download</a>
           )}
         </p>
+
+        {props.created && (
+          <p>
+            <strong>Created</strong> {epochSecondsToLocal(props.created)} --{" "}
+            {epochSecondsToUTC(props.created)} UTC
+          </p>
+        )}
       </>
     )
   );

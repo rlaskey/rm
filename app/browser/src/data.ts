@@ -14,6 +14,13 @@ export const dbFile = z.object({
   sha256: z.instanceof(Uint8Array),
   content_type: z.string().nullable(),
   title: z.string().nullable(),
+  // nullish: layer 2 sends these as undefined (values not transmitted)
+  name: z.string().nullish(),
+  created: z.coerce.bigint().nullish().meta({ epochSeconds: true }),
+  show_created: z.coerce.number().nullish(),
+  lat: z.number().nullish(),
+  lng: z.number().nullish(),
+  show_gps: z.coerce.number().nullish(),
 });
 
 export const dbReference = z.object({
@@ -36,24 +43,27 @@ export const mapToZodObject = <T extends z.ZodObject>(
   return schema.safeParse(record);
 };
 
-export const formElementsToZodObject = <T extends z.ZodObject>(
-  elements: HTMLFormControlsCollection,
+export const formToZodObject = <T extends z.ZodObject>(
+  form: HTMLFormElement,
   schema: T,
 ) => {
+  const formData = new FormData(form);
   const record: Record<string, unknown> = {};
 
   Object.keys(schema.shape).forEach((c) => {
-    const element = elements.namedItem(c) as HTMLFormElement | null;
-    if (!element) return;
+    const values = formData.getAll(c);
+    if (values.length === 0) return;
+    const value = values.length === 1 ? values[0] : values;
+    if (typeof value !== "string") return;
 
-    if (schema.shape[c].isOptional() && !element.value) {
-      record[c] = undefined;
-    } else if (schema.shape[c].isNullable() && !element.value) {
+    if (schema.shape[c].isNullable() && !value) {
       record[c] = null;
+    } else if (schema.shape[c].isOptional() && !value) {
+      record[c] = undefined;
     } else if (schema.shape[c].meta()?.["epochSeconds"] === true) {
-      record[c] = BigInt(new Date(element.value).getTime() / 1000);
+      record[c] = BigInt(new Date(value).getTime() / 1000);
     } else {
-      record[c] = element.value;
+      record[c] = value;
     }
   });
 

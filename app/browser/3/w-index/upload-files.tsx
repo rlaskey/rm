@@ -23,7 +23,12 @@ export const UploadFiles = () => {
       }
 
       try {
-        response = await fetch("/3/file", { method: "POST", body: file });
+        const form = new FormData();
+        form.append("file", file);
+        response = await fetch("/3/file", {
+          method: "POST",
+          body: form,
+        });
         if (!response.ok) {
           errors.push(file.name + ": " + (await response.text()));
         } else success.push(file.name);

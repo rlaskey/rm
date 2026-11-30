@@ -23,9 +23,11 @@ export const UploadFile = (props: { id: number | bigint }) => {
       }
 
       try {
+        const form = new FormData();
+        form.append("file", file);
         response = await fetch("/3/file/bytes/" + String(props.id), {
           method: "PUT",
-          body: file,
+          body: form,
         });
         if (!response.ok) {
           errors.push(file.name + ": " + (await response.text()));

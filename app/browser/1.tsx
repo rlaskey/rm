@@ -36,8 +36,7 @@ const Layer1 = () => {
   const create = (event: Event) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    const name: string = (form.elements.namedItem("name") as HTMLInputElement)
-      .value;
+    const name = new FormData(form).get("name") as string;
 
     fetch("/1/credentials/create/0", {
       method: "POST",
@@ -116,7 +115,7 @@ const Layer1 = () => {
       <form onSubmit={create}>
         <label>
           <UserName />
-          <input name="name" value="LARRY" required />
+          <input name="name" defaultValue="LARRY" required />
         </label>
         <p>
           <button type="submit">Register</button>

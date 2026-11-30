@@ -12,11 +12,7 @@ import { dbArticle, dbReference, mapToZodObject } from "./data.ts";
 export const uArticle = dbArticle.partial({ id: true });
 
 export const useArticle = () => {
-  const [article, setArticle] = useState<z.infer<typeof uArticle>>({
-    words: "",
-    published: null,
-    title: null,
-  });
+  const [article, setArticle] = useState<z.infer<typeof uArticle> | null>(null);
   const [articles, setArticles] = useState<z.infer<typeof dbArticle>[]>([]);
   const [references, setReferences] = useState<z.infer<typeof dbReference>[]>(
     [],
@@ -26,7 +22,10 @@ export const useArticle = () => {
   const location = useLocation();
 
   useEffect(() => {
-    if (!route.params.id) return;
+    if (!route.params.id) {
+      setArticle({ words: "", published: null, title: null });
+      return;
+    }
 
     fetch("/2/article/" + route.params.id).then(async (res) => {
       const r = cborDecode(await res.bytes()) as SupportedMapsCBOR;

@@ -18,3 +18,8 @@ export const dateToLocal = (date: Date) => {
 
 export const epochSecondsToLocal = (seconds: bigint): string =>
   seconds < 0n ? "" : dateToLocal(new Date(Number(seconds) * 1000));
+
+export const epochSecondsToUTC = (seconds: bigint): string =>
+  seconds < 0n
+    ? ""
+    : new Date(Number(seconds) * 1000).toISOString().slice(0, 19) + "Z";

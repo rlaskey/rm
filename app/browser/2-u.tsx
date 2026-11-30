@@ -86,7 +86,7 @@ const User = () => {
   const updateName = (event: Event) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    const name = (form.elements.namedItem("name") as HTMLInputElement).value;
+    const name = new FormData(form).get("name") as string;
 
     if (me.value.name === name) {
       setStatus(statusState("Nothing to save.", "warning"));
@@ -133,7 +133,7 @@ const User = () => {
 
         <form onSubmit={updateName}>
           <UserName />
-          <input name="name" required value={me.value.name} />
+          <input name="name" required defaultValue={me.value.name} />
 
           <Status {...status} />
           <p>

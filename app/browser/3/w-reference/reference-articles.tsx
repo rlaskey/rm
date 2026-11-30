@@ -40,11 +40,9 @@ export const ReferenceArticles = (props: {
   const search = (event: Event) => {
     event.preventDefault();
 
-    const q = (
-      (event.currentTarget as HTMLFormElement).elements.namedItem(
-        "search",
-      ) as HTMLInputElement
-    ).value;
+    const q = new FormData(event.currentTarget as HTMLFormElement).get(
+      "search",
+    ) as string;
     if (!q) return;
 
     fetch(
