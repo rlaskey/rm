@@ -68,7 +68,7 @@ export const WriteFile = () => {
 
   return (
     <>
-      <DisplayFile {...file} />
+      <DisplayFile file={file} />
       <form onSubmit={submit}>
         <label>
           Title

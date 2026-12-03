@@ -104,16 +104,6 @@ img {
   border-radius: 0.25rem;
 }
 
-.full-bleed {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  object-fit: cover;
-  background-color: #202020;
-  border-radius: 0;
-}
-
 .fill-viewport {
   position: absolute;
   top: 0;
@@ -123,6 +113,7 @@ img {
   object-fit: contain;
   background-color: #202020;
   border-radius: 0;
+  touch-action: pan-y pinch-zoom;
 }
 
 audio,

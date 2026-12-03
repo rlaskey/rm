@@ -32,12 +32,6 @@ export const getFile: Middleware = async (ctx, _) => {
     .rows[0];
   if (!f) return;
 
-  // Layer 2 is public: name/created/lat/lng stay captured in the database
-  // but are only served by the admin layer (GET /3/file/:id). Per record,
-  // created is shown only when show_created = 1 and lat+lng only when
-  // show_gps = 1 (0/NULL = hidden). The show_ flags themselves are server-
-  // side only here. Everything hidden goes out as undefined so no values
-  // are transmitted.
   const file: Record<string, unknown> = { ...f };
   delete file.name;
   delete file.show_created;
@@ -49,5 +43,18 @@ export const getFile: Middleware = async (ctx, _) => {
     delete file.lng;
   }
 
-  ctx.res = cborResponse({ file });
+  const newer = (
+    await client.execute(
+      "SELECT id FROM file WHERE id > ? ORDER BY id ASC LIMIT 1",
+      [id],
+    )
+  ).rows[0]?.id as bigint | undefined;
+  const older = (
+    await client.execute(
+      "SELECT id FROM file WHERE id < ? ORDER BY id DESC LIMIT 1",
+      [id],
+    )
+  ).rows[0]?.id as bigint | undefined;
+
+  ctx.res = cborResponse({ file, newer, older });
 };
