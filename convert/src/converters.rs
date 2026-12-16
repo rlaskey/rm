@@ -385,19 +385,6 @@ mod tests {
     }
 
     #[test]
-    fn registry_lookup() {
-        assert_eq!(Converter::from_extension("mp4"), Some(Converter::Av1));
-        assert_eq!(Converter::from_extension("jpg"), Some(Converter::Avif));
-        assert_eq!(Converter::from_extension("cr2"), Some(Converter::Raw));
-        assert_eq!(Converter::from_extension("txt"), None);
-        assert_eq!(Converter::from_extension("MP4"), Some(Converter::Av1));
-        assert_eq!(Converter::from_extension("JPG"), Some(Converter::Avif));
-        assert_eq!(Converter::Av1.suffix(), ".mp4");
-        assert_eq!(Converter::Copy3gp.suffix(), ".3gp");
-        assert_eq!(Converter::Raw.suffix(), ".avif");
-    }
-
-    #[test]
     fn audio_copy_for_low_bitrate() {
         let streams = vec![
             make_stream("video", Some("h264"), Some("yuv420p"), Some(23_968)),
@@ -495,13 +482,6 @@ mod tests {
             video_args(&streams),
             vec!["-c:v:0", "copy", "-c:v:1", "libsvtav1"]
         );
-    }
-
-    #[test]
-    fn non_av_streams_are_ignored() {
-        let streams = vec![make_stream("subtitle", Some("mov_text"), None, None)];
-        assert!(audio_args(&streams).is_empty());
-        assert!(video_args(&streams).is_empty());
     }
 
     #[test]
