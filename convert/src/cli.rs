@@ -77,12 +77,13 @@ mod tests {
     #[test]
     fn rejects_missing_source() {
         let target = tempfile::tempdir().unwrap();
-        let err = Cli::new(
+        let Err(err) = Cli::new(
             OsStr::new("/definitely/not/here-convert-test"),
             target.path().as_os_str(),
             OsStr::new("sub"),
-        )
-        .unwrap_err();
+        ) else {
+            panic!("expected a missing source to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::NotFound);
     }
 
@@ -92,12 +93,13 @@ mod tests {
         let file = dir.path().join("a.txt");
         std::fs::write(&file, b"x").unwrap();
         let target = tempfile::tempdir().unwrap();
-        let err = Cli::new(
+        let Err(err) = Cli::new(
             file.as_os_str(),
             target.path().as_os_str(),
             OsStr::new("sub"),
-        )
-        .unwrap_err();
+        ) else {
+            panic!("expected a file as source to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 
@@ -106,12 +108,13 @@ mod tests {
         let source = tempfile::tempdir().unwrap();
         let target = source.path().join("inner");
         std::fs::create_dir_all(&target).unwrap();
-        let err = Cli::new(
+        let Err(err) = Cli::new(
             source.path().as_os_str(),
             target.as_os_str(),
             OsStr::new("sub"),
-        )
-        .unwrap_err();
+        ) else {
+            panic!("expected target-inside-source to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 
@@ -120,12 +123,13 @@ mod tests {
         let target = tempfile::tempdir().unwrap();
         let source = target.path().join("inner");
         std::fs::create_dir_all(&source).unwrap();
-        let err = Cli::new(
+        let Err(err) = Cli::new(
             source.as_os_str(),
             target.path().as_os_str(),
             OsStr::new("sub"),
-        )
-        .unwrap_err();
+        ) else {
+            panic!("expected source-inside-target to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 
@@ -133,12 +137,13 @@ mod tests {
     fn rejects_empty_subdirectory() {
         let source = tempfile::tempdir().unwrap();
         let target = tempfile::tempdir().unwrap();
-        let err = Cli::new(
+        let Err(err) = Cli::new(
             source.path().as_os_str(),
             target.path().as_os_str(),
             OsStr::new(""),
-        )
-        .unwrap_err();
+        ) else {
+            panic!("expected an empty subdirectory to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 

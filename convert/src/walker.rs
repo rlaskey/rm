@@ -161,7 +161,9 @@ mod tests {
     #[test]
     fn rejects_missing_subdirectory() {
         let (_source_dir, _target_dir, source, target) = setup();
-        let err = walk(&source, &target, OsStr::new("nope"), |_, _| Ok(())).unwrap_err();
+        let Err(err) = walk(&source, &target, OsStr::new("nope"), |_, _| Ok(())) else {
+            panic!("expected a missing subdirectory to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::NotFound);
     }
 
@@ -169,7 +171,9 @@ mod tests {
     fn rejects_source_root_itself() {
         let (_source_dir, _target_dir, source, target) = setup();
         for sub in [".", ""] {
-            let err = walk(&source, &target, OsStr::new(sub), |_, _| Ok(())).unwrap_err();
+            let Err(err) = walk(&source, &target, OsStr::new(sub), |_, _| Ok(())) else {
+                panic!("expected {sub:?} as subdirectory to be rejected");
+            };
             assert_eq!(err.kind(), ErrorKind::InvalidInput);
         }
     }
@@ -177,17 +181,20 @@ mod tests {
     #[test]
     fn rejects_breaking_out_of_source() {
         let (_source_dir, _target_dir, source, target) = setup();
-        let err = walk(&source, &target, OsStr::new("../"), |_, _| Ok(())).unwrap_err();
+        let Err(err) = walk(&source, &target, OsStr::new("../"), |_, _| Ok(())) else {
+            panic!("expected breaking out of the source to be rejected");
+        };
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 
     #[test]
     fn propagates_callback_errors() {
         let (_source_dir, _target_dir, source, target) = setup();
-        let err = walk(&source, &target, OsStr::new("sub"), |_, _| {
+        let Err(err) = walk(&source, &target, OsStr::new("sub"), |_, _| {
             Err(std::io::Error::other("boom"))
-        })
-        .unwrap_err();
+        }) else {
+            panic!("expected the callback error to propagate");
+        };
         assert_eq!(err.to_string(), "boom");
     }
 

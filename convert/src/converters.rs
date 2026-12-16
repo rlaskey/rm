@@ -579,10 +579,10 @@ mod tests {
         let child = Command::new("sleep").arg("60").spawn().unwrap();
         let pid = child.id();
         drop(KillOnDrop(child));
-        // `kill -0` exits successfully only if a process with that pid exists.
         let probe = Command::new("kill")
             .arg("-0")
             .arg(pid.to_string())
+            .stderr(Stdio::null()) // discard stderr re: tests
             .status()
             .unwrap();
         assert!(!probe.success(), "child {pid} should be gone after drop");
