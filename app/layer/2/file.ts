@@ -5,23 +5,53 @@ import { client } from "../../src/sqlite.ts";
 import { GetObjectCommand, s3, toKey } from "../../src/s3.ts";
 import { getId } from "../../src/url.ts";
 
+const parseByteRange = (range: string | null): string | undefined =>
+  range && (/^bytes=\d+-\d*$/.test(range) || /^bytes=-\d+$/.test(range))
+    ? range
+    : undefined;
+
 export const getBytes: Middleware = async (ctx, _) => {
   const id = getId("/2/bytes/", ctx.url.pathname);
   if (!id) return;
 
-  const fromS3 = await s3.send(
-    new GetObjectCommand({ Key: toKey(BigInt(id)) }),
-  );
+  const byteRange = parseByteRange(ctx.req.headers.get("range"));
+
+  let fromS3: Response;
+  try {
+    fromS3 = await s3.send(
+      new GetObjectCommand({ Key: toKey(BigInt(id)), Range: byteRange }),
+    );
+  } catch (e) {
+    if (byteRange) {
+      ctx.res = new Response(null, {
+        status: 416,
+        headers: { "Accept-Ranges": "bytes" },
+      });
+
+      return;
+    }
+
+    throw e;
+  }
 
   const headers = new Headers({
+    "Accept-Ranges": "bytes",
     "Cache-Control": "max-age=3600",
     "X-Content-Type-Options": "nosniff",
   });
 
-  const s3ContentType = fromS3.headers.get("content-type");
-  if (s3ContentType) headers.set("Content-Type", s3ContentType);
+  for (const name of [
+    "content-type",
+    "content-length",
+    "content-range",
+    "etag",
+    "last-modified",
+  ]) {
+    const value = fromS3.headers.get(name);
+    if (value) headers.set(name, value);
+  }
 
-  ctx.res = new Response(fromS3.body, { headers });
+  ctx.res = new Response(fromS3.body, { status: fromS3.status, headers });
 };
 
 export const getFile: Middleware = async (ctx, _) => {

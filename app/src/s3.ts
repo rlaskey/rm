@@ -33,6 +33,7 @@ const hash = async (data: string | Uint8Array): Promise<string> =>
 interface S3CommandInput {
   Key: string;
   Body?: string | Uint8Array;
+  Range?: string;
 }
 
 export class GetObjectCommand {
@@ -79,6 +80,7 @@ class S3Client {
     };
 
     if (bodyEncoded) headers["content-length"] = bodyEncoded.length.toString();
+    if (command.input.Range) headers["range"] = command.input.Range;
 
     // 1. Create Canonical Request
     const canonicalHeaders = Object.keys(headers)
