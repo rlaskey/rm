@@ -1,9 +1,6 @@
-// Hand-rolled cookie helpers (replacing @std/http).
-// Cookie values cannot contain ";", ",", quotes, or whitespace per
-// RFC 6265, so splitting on ";" and the first "=" is safe.
-
 const assertValid = (s: string) => {
-  if (/[\x00-\x20\x7f;,"]/.test(s)) {
+  // eslint-disable-next-line no-control-regex -- intentional: rejecting control chars per RFC 6265
+  if (/[\x00-\x20\x7f;,"\\]/.test(s)) {
     throw new Error(`Invalid cookie name/value: ${JSON.stringify(s)}`);
   }
 };

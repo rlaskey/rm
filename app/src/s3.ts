@@ -67,7 +67,7 @@ class S3Client {
     const url = new URL(
       this.config.endpoint + "/" + this.bucket + "/" + command.input.Key,
     );
-    const datetime = new Date().toISOString().replace(/[:\-]|\.\d{3}/g, "");
+    const datetime = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
     const date = datetime.slice(0, 8);
     const hashedPayload = command.input.Body
       ? await hash(command.input.Body)
