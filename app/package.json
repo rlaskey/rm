@@ -5,7 +5,7 @@
   "scripts": {
     "build": "rm -rf dist && bun build browser/*.tsx --outdir=dist --target=browser --minify --splitting --sourcemap=linked",
     "dev": "bun --watch main.ts",
-    "dev:build": "bun build browser/*.tsx --outdir=dist --target=browser --splitting --watch",
+    "dev:build": "bun build browser/*.tsx --outdir=dist --target=browser --splitting --watch --development",
     "start": "bun run build && bun main.ts",
     "migrate": "bun migrations/migrate.ts",
     "test": "bun test"
@@ -19,6 +19,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "bun-types": "^1.4.5"
+    "@types/bun": "^1.5.0"
   }
 }
