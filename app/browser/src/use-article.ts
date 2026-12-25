@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { useEffect, useState } from "preact/hooks";
+import { useEffect } from "preact/hooks";
+import { useSignal } from "@preact/signals";
 import { useLocation, useRoute } from "preact-iso/router";
 
 import type { SupportedMapsCBOR } from "../../src/cbor.ts";
@@ -12,18 +13,16 @@ import { dbArticle, dbReference, mapToZodObject } from "./data.ts";
 export const uArticle = dbArticle.partial({ id: true });
 
 export const useArticle = () => {
-  const [article, setArticle] = useState<z.infer<typeof uArticle> | null>(null);
-  const [articles, setArticles] = useState<z.infer<typeof dbArticle>[]>([]);
-  const [references, setReferences] = useState<z.infer<typeof dbReference>[]>(
-    [],
-  );
+  const article = useSignal<z.infer<typeof uArticle> | null>(null);
+  const articles = useSignal<z.infer<typeof dbArticle>[]>([]);
+  const references = useSignal<z.infer<typeof dbReference>[]>([]);
 
   const route = useRoute();
   const location = useLocation();
 
   useEffect(() => {
     if (!route.params.id) {
-      setArticle({ words: "", published: null, title: null });
+      article.value = { words: "", published: null, title: null };
       return;
     }
 
@@ -34,33 +33,23 @@ export const useArticle = () => {
         dbArticle,
       );
       if (!sprA.success) throw new Error(sprA.error.message);
-      setArticle(sprA.data);
+      article.value = sprA.data;
 
-      setArticles(
-        (r.get("articles") as SupportedMapsCBOR[]).map((x) => {
-          const spr = mapToZodObject(x, dbArticle);
-          if (!spr.success) throw new Error(spr.error.message);
-          return spr.data;
-        }),
-      );
+      articles.value = (r.get("articles") as SupportedMapsCBOR[]).map((x) => {
+        const spr = mapToZodObject(x, dbArticle);
+        if (!spr.success) throw new Error(spr.error.message);
+        return spr.data;
+      });
 
-      setReferences(
-        (r.get("references") as SupportedMapsCBOR[]).map((x) => {
+      references.value = (r.get("references") as SupportedMapsCBOR[]).map(
+        (x) => {
           const spr = mapToZodObject(x, dbReference);
           if (!spr.success) throw new Error(spr.error.message);
           return spr.data;
-        }),
+        },
       );
     });
   }, [location.url]);
 
-  return {
-    article,
-    setArticle,
-    articles,
-    setArticles,
-    references,
-    setReferences,
-    location,
-  };
+  return { article, articles, references, location };
 };

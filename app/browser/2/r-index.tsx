@@ -18,19 +18,36 @@ export const ReadIndex = () => {
 
   return (
     <>
-      <Files prefix="/r/f/" {...{ files, backFile, location }} />
-
-      <hr />
-
-      <DraftArticles prefix="/r/a/" {...{ drafts, backDraft, location }} />
-      <PublishedArticles
-        prefix="/r/a/"
-        {...{ published, backPublished, location }}
+      <Files
+        prefix="/r/f/"
+        files={files.value}
+        backFile={backFile.value}
+        location={location}
       />
 
       <hr />
 
-      <References prefix="/r/r/" {...{ references, backReference, location }} />
+      <DraftArticles
+        prefix="/r/a/"
+        drafts={drafts.value}
+        backDraft={backDraft.value}
+        location={location}
+      />
+      <PublishedArticles
+        prefix="/r/a/"
+        published={published.value}
+        backPublished={backPublished.value}
+        location={location}
+      />
+
+      <hr />
+
+      <References
+        prefix="/r/r/"
+        references={references.value}
+        backReference={backReference.value}
+        location={location}
+      />
     </>
   );
 };

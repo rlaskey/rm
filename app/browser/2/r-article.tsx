@@ -4,26 +4,24 @@ import { useArticle } from "../src/use-article.ts";
 
 export const ReadArticle = () => {
   const { article, references, articles } = useArticle();
-  if (!article) return null;
+  if (!article.value) return null;
+  const a = article.value;
 
   return (
     <>
-      <h1>
-        {article.title || "Article #" + String(article.id).padStart(4, "0")}
-      </h1>
+      <h1>{a.title || "Article #" + String(a.id).padStart(4, "0")}</h1>
       <h2>
-        {epochSecondsToLocal(article.published || 0n).replace("T", " ") ||
-          "DRAFT"}
+        {epochSecondsToLocal(a.published || 0n).replace("T", " ") || "DRAFT"}
       </h2>
 
-      <pre>{article.words}</pre>
+      <pre>{a.words}</pre>
 
-      {references.length > 0 && (
+      {references.value.length > 0 && (
         <>
           <hr />
           <h2>Related References</h2>
           <ul>
-            {references.map((r) => (
+            {references.value.map((r) => (
               <li key={r.id}>
                 <a href={"/r/r/" + r.id}>#{String(r.id).padStart(4, "0")}</a>{" "}
                 {r.name}
@@ -33,14 +31,14 @@ export const ReadArticle = () => {
         </>
       )}
 
-      {articles.length > 0 && (
+      {articles.value.length > 0 && (
         <>
           <hr />
           <h2>Related Articles</h2>
           <ul>
-            {articles.map((a) => (
-              <li key={a.id}>
-                <ArticleA prefix="/r/a/" a={a} />
+            {articles.value.map((item) => (
+              <li key={item.id}>
+                <ArticleA prefix="/r/a/" a={item} />
               </li>
             ))}
           </ul>

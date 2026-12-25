@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { useState } from "preact/hooks";
+import { type Signal } from "@preact/signals";
 
 import { cborDecode } from "../../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../../src/cbor-encode.ts";
@@ -11,8 +12,7 @@ import { Status, statusState } from "../../src/status.tsx";
 
 export const LabeledURLs = (props: {
   referenceId: bigint;
-  labeledURLs: z.infer<typeof dbURL>[];
-  setLabeledURLs: (value: z.infer<typeof dbURL>[]) => void;
+  labeledURLs: Signal<z.infer<typeof dbURL>[]>;
 }) => {
   const [status, setStatus] = useState(statusState());
 
@@ -35,13 +35,13 @@ export const LabeledURLs = (props: {
     fetch("/3/url", cborRequestInit(payload))
       .then(async (res) => {
         if (!res.ok) throw new Error((await res.text()) || "Save failed.");
-        props.setLabeledURLs(
-          (cborDecode(await res.bytes()) as SupportedMapsCBOR[]).map((x) => {
-            const spr = mapToZodObject(x, dbURL);
-            if (!spr.success) throw new Error(spr.error.message);
-            return spr.data;
-          }),
-        );
+        props.labeledURLs.value = (
+          cborDecode(await res.bytes()) as SupportedMapsCBOR[]
+        ).map((x) => {
+          const spr = mapToZodObject(x, dbURL);
+          if (!spr.success) throw new Error(spr.error.message);
+          return spr.data;
+        });
         setStatus(statusState("Saved."));
       })
       .catch((e: Error) => {
@@ -54,7 +54,7 @@ export const LabeledURLs = (props: {
       <h2>URLs</h2>
       <Status {...status} />
 
-      {props.labeledURLs.map((u) => (
+      {props.labeledURLs.value.map((u) => (
         <form onSubmit={submit}>
           <input type="hidden" name="originalId" value={u.id} />
 

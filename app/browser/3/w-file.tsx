@@ -12,28 +12,35 @@ import { UploadFile } from "./w-file/upload-file.tsx";
 import { SupportedMapsCBOR } from "../../src/cbor.ts";
 
 export const WriteFile = () => {
-  const { file, setFile } = useFile("/3/file/");
-  if (!file?.id) return;
-
+  const { file } = useFile("/3/file/");
   const [status, setStatus] = useState(statusState());
+
+  if (!file.value?.id) return;
+  const f = file.value;
 
   const createdNull = (event: Event): void => {
     event.preventDefault();
-    setFile({ ...file, created: null });
+    const current = file.value;
+    if (!current) return;
+    file.value = { ...current, created: null };
   };
 
   const createdMeow = (event: Event): void => {
     event.preventDefault();
-    setFile({
-      ...file,
+    const current = file.value;
+    if (!current) return;
+    file.value = {
+      ...current,
       created: BigInt(Math.floor(new Date().getTime() / 1000)),
-    });
+    };
   };
 
   const submit = (event: Event) => {
     event.preventDefault();
     setStatus(statusState(""));
     const form = event.currentTarget as HTMLFormElement;
+    const current = file.value;
+    if (!current?.id) return;
 
     const sprI = formToZodObject(
       form,
@@ -48,7 +55,7 @@ export const WriteFile = () => {
     if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
     fetch(
-      "/3/file/meta/" + String(BigInt(file.id as number | bigint)),
+      "/3/file/meta/" + String(BigInt(current.id as number | bigint)),
       cborRequestInit(sprI.data),
     )
       .then(async (res) => {
@@ -58,7 +65,7 @@ export const WriteFile = () => {
           dbFile,
         );
         if (!spr.success) throw new Error(spr.error.message);
-        setFile(spr.data);
+        file.value = spr.data;
         setStatus(statusState("Saved."));
       })
       .catch((e: Error) => {
@@ -68,16 +75,16 @@ export const WriteFile = () => {
 
   return (
     <>
-      <DisplayFile file={file} />
+      <DisplayFile file={f} />
       <form onSubmit={submit}>
         <label>
           Title
-          <input type="text" name="title" defaultValue={file.title as string} />
+          <input type="text" name="title" defaultValue={f.title as string} />
         </label>
 
         <label>
           Name
-          <input type="text" name="name" defaultValue={file.name || ""} />
+          <input type="text" name="name" defaultValue={f.name || ""} />
         </label>
 
         <div>
@@ -85,22 +92,22 @@ export const WriteFile = () => {
           <select
             className="inline"
             name="show_created"
-            value={file.show_created == null ? "" : String(file.show_created)}
+            value={f.show_created == null ? "" : String(f.show_created)}
           >
             <option value="">Show?</option>
             <option value="0">Hidden</option>
             <option value="1">Shown</option>
           </select>{" "}
-          {file.created != null ? (
+          {f.created != null ? (
             <>
               <button type="button" className="danger" onClick={createdNull}>
                 Clear
               </button>
-              {epochSecondsToUTC(file.created)} UTC
+              {epochSecondsToUTC(f.created)} UTC
               <input
                 type="datetime-local"
                 name="created"
-                defaultValue={epochSecondsToLocal(file.created)}
+                defaultValue={epochSecondsToLocal(f.created)}
               />
             </>
           ) : (
@@ -118,14 +125,14 @@ export const WriteFile = () => {
           <select
             className="inline"
             name="show_gps"
-            value={file.show_gps == null ? "" : String(file.show_gps)}
+            value={f.show_gps == null ? "" : String(f.show_gps)}
           >
             <option value="">Show?</option>
             <option value="0">Hidden</option>
             <option value="1">Shown</option>
           </select>
         </div>
-        <GpsLinks {...file} />
+        <GpsLinks {...f} />
 
         <Status {...status} />
         <p>
@@ -135,7 +142,7 @@ export const WriteFile = () => {
 
       <hr />
 
-      <UploadFile id={file.id as bigint} />
+      <UploadFile id={f.id as bigint} />
     </>
   );
 };

@@ -13,39 +13,38 @@ import { ArticleReferences } from "./w-article/article-references.tsx";
 import { SupportedMapsCBOR } from "../../src/cbor.ts";
 
 export const WriteArticle = () => {
-  const {
-    article,
-    setArticle,
-    articles,
-    setArticles,
-    references,
-    setReferences,
-    location,
-  } = useArticle();
+  const { article, articles, references, location } = useArticle();
 
   const [status, setStatus] = useState(statusState());
 
-  if (!article) return null;
+  if (!article.value) return null;
+  const a = article.value;
 
   const publishedNull = (event: Event): void => {
     event.preventDefault();
-    setArticle({ ...article, published: null });
+    const current = article.value;
+    if (!current) return;
+    article.value = { ...current, published: null };
   };
 
   const publishedMeow = (event: Event): void => {
     event.preventDefault();
-    setArticle({
-      ...article,
+    const current = article.value;
+    if (!current) return;
+    article.value = {
+      ...current,
       published: BigInt(Math.floor(new Date().getTime() / 1000)),
-    });
+    };
   };
 
   const submit = (event: Event) => {
     event.preventDefault();
     setStatus(statusState());
     const form = event.currentTarget as HTMLFormElement;
+    const current = article.value;
+    if (!current) return;
 
-    if (article.id) {
+    if (current.id) {
       const sprI = formToZodObject(form, uArticle);
       if (!sprI.success) {
         setStatus(statusState(sprI.error.message));
@@ -53,7 +52,7 @@ export const WriteArticle = () => {
       }
 
       fetch(
-        "/3/article/" + String(BigInt(article.id as number | bigint)),
+        "/3/article/" + String(BigInt(current.id as number | bigint)),
         cborRequestInit(sprI.data),
       )
         .then(async (res) => {
@@ -64,7 +63,7 @@ export const WriteArticle = () => {
           );
           if (!sprO.success) throw new Error(sprO.error.message);
 
-          setArticle(sprO.data);
+          article.value = sprO.data;
           setStatus(statusState("Saved."));
         })
         .catch((e: Error) => {
@@ -89,13 +88,13 @@ export const WriteArticle = () => {
 
   return (
     <>
-      <h1>Article{article.id && ": " + String(article.id).padStart(4, "0")}</h1>
+      <h1>Article{a.id && ": " + String(a.id).padStart(4, "0")}</h1>
       <form onSubmit={submit}>
-        <textarea required name="words" rows={7} defaultValue={article.words} />
+        <textarea required name="words" rows={7} defaultValue={a.words} />
 
         <div>
           Published.{" "}
-          {article.published !== null ? (
+          {a.published !== null ? (
             <>
               <button type="button" className="danger" onClick={publishedNull}>
                 Clear
@@ -103,7 +102,7 @@ export const WriteArticle = () => {
               <input
                 type="datetime-local"
                 name="published"
-                defaultValue={epochSecondsToLocal(article.published)}
+                defaultValue={epochSecondsToLocal(a.published)}
               />
             </>
           ) : (
@@ -118,7 +117,7 @@ export const WriteArticle = () => {
 
         <label>
           Title
-          <input type="text" name="title" defaultValue={article.title || ""} />
+          <input type="text" name="title" defaultValue={a.title || ""} />
         </label>
 
         <Status {...status} />
@@ -127,16 +126,13 @@ export const WriteArticle = () => {
         </p>
       </form>
 
-      {article.id && (
+      {a.id && (
         <>
           <hr />
-          <ArticleReferences
-            articleId={article.id}
-            {...{ references, setReferences }}
-          />
+          <ArticleReferences articleId={a.id} references={references} />
 
           <hr />
-          <PairArticles articleId={article.id} {...{ articles, setArticles }} />
+          <PairArticles articleId={a.id} articles={articles} />
         </>
       )}
     </>

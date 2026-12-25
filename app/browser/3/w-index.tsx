@@ -20,15 +20,27 @@ export const WriteIndex = () => {
 
   return (
     <>
-      <Files prefix="/w/f/" {...{ files, backFile, location }} />
+      <Files
+        prefix="/w/f/"
+        files={files.value}
+        backFile={backFile.value}
+        location={location}
+      />
       <UploadFiles />
 
       <hr />
 
-      <DraftArticles prefix="/w/a/" {...{ drafts, backDraft, location }} />
+      <DraftArticles
+        prefix="/w/a/"
+        drafts={drafts.value}
+        backDraft={backDraft.value}
+        location={location}
+      />
       <PublishedArticles
         prefix="/w/a/"
-        {...{ published, backPublished, location }}
+        published={published.value}
+        backPublished={backPublished.value}
+        location={location}
       />
 
       <p>
@@ -37,7 +49,12 @@ export const WriteIndex = () => {
 
       <hr />
 
-      <References prefix="/w/r/" {...{ references, backReference, location }} />
+      <References
+        prefix="/w/r/"
+        references={references.value}
+        backReference={backReference.value}
+        location={location}
+      />
       <p>
         <a href="/w/r">Create a Reference</a>.
       </p>

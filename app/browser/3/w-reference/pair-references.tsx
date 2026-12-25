@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { useState } from "preact/hooks";
+import { type Signal } from "@preact/signals";
 
 import type { SupportedMapsCBOR } from "../../../src/cbor.ts";
 
@@ -11,24 +12,25 @@ import { dbReference, mapToZodObject } from "../../src/data.ts";
 
 export const PairReferences = (props: {
   referenceId: bigint;
-  references: z.infer<typeof dbReference>[];
-  setReferences: (value: z.infer<typeof dbReference>[]) => void;
+  references: Signal<z.infer<typeof dbReference>[]>;
 }) => {
   const [found, setFound] = useState<z.infer<typeof dbReference>[]>([]);
 
   const unpair = (referenceId: bigint) => () =>
     fetch(`/3/referencePair?id=${referenceId}&id=${props.referenceId}`, {
       method: "DELETE",
-    }).then(() =>
-      props.setReferences(props.references.filter((r) => r.id !== referenceId)),
-    );
+    }).then(() => {
+      props.references.value = props.references.value.filter(
+        (r) => r.id !== referenceId,
+      );
+    });
 
   const pair = (reference: z.infer<typeof dbReference>) => () =>
     fetch(
       "/3/referencePair",
       cborRequestInit([reference.id, props.referenceId]),
     ).then(() => {
-      props.setReferences([...props.references, reference]);
+      props.references.value = [...props.references.value, reference];
       setFound(found.filter((f) => f.id !== reference.id));
     });
 
@@ -44,7 +46,7 @@ export const PairReferences = (props: {
       "/2/q/r",
       cborRequestInit({
         q,
-        omit: [...props.references.map((r) => r.id), props.referenceId],
+        omit: [...props.references.value.map((r) => r.id), props.referenceId],
       }),
     ).then(async (res) =>
       setFound(
@@ -62,7 +64,7 @@ export const PairReferences = (props: {
       <h2>Related References</h2>
 
       <ul>
-        {props.references.map((r) => (
+        {props.references.value.map((r) => (
           <p key={r.id}>
             <button
               type="button"

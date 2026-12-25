@@ -13,40 +13,32 @@ import { PairReferences } from "./w-reference/pair-references.tsx";
 import { SupportedMapsCBOR } from "../../src/cbor.ts";
 
 export const WriteReference = () => {
-  const {
-    articles,
-    setArticles,
-    labeledURLs,
-    setLabeledURLs,
-    reference,
-    setReference,
-    references,
-    setReferences,
-    location,
-  } = useReference();
+  const { articles, labeledURLs, reference, references, location } =
+    useReference();
   const [status, setStatus] = useState(statusState());
 
   const submit = (event: Event) => {
     event.preventDefault();
     setStatus(statusState(""));
     const form = event.currentTarget as HTMLFormElement;
+    const current = reference.value;
 
-    if (reference?.id) {
+    if (current?.id) {
       const sprI = formToZodObject(form, dbReference.omit({ id: true }));
       if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
       fetch(
-        "/3/reference/" + String(BigInt(reference.id as number | bigint)),
+        "/3/reference/" + String(BigInt(current.id as number | bigint)),
         cborRequestInit(sprI.data),
       )
         .then(async (res) => {
           if (!res.ok) throw new Error((await res.text()) || "Save failed.");
-          const spr = mapToZodObject(
+          const sprO = mapToZodObject(
             cborDecode(await res.bytes()) as SupportedMapsCBOR,
             dbReference,
           );
-          if (!spr.success) throw new Error(spr.error.message);
-          setReference(spr.data);
+          if (!sprO.success) throw new Error(sprO.error.message);
+          reference.value = sprO.data;
           setStatus(statusState("Saved."));
         })
         .catch((e: Error) => {
@@ -65,20 +57,15 @@ export const WriteReference = () => {
     }
   };
 
+  const r = reference.value;
+
   return (
     <>
-      <h1>
-        Reference{reference && ": " + String(reference.id).padStart(4, "0")}
-      </h1>
+      <h1>Reference{r && ": " + String(r.id).padStart(4, "0")}</h1>
       <form onSubmit={submit}>
         <label>
           Name
-          <input
-            type="text"
-            required
-            name="name"
-            defaultValue={reference?.name}
-          />
+          <input type="text" required name="name" defaultValue={r?.name} />
         </label>
 
         <Status {...status} />
@@ -87,25 +74,16 @@ export const WriteReference = () => {
         </p>
       </form>
 
-      {reference && (
+      {r && (
         <>
           <hr />
-          <LabeledURLs
-            referenceId={reference.id}
-            {...{ labeledURLs, setLabeledURLs }}
-          />
+          <LabeledURLs referenceId={r.id} labeledURLs={labeledURLs} />
 
           <hr />
-          <ReferenceArticles
-            referenceId={reference.id}
-            {...{ articles, setArticles }}
-          />
+          <ReferenceArticles referenceId={r.id} articles={articles} />
 
           <hr />
-          <PairReferences
-            referenceId={BigInt(reference.id)}
-            {...{ references, setReferences }}
-          />
+          <PairReferences referenceId={BigInt(r.id)} references={references} />
         </>
       )}
     </>

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { useState } from "preact/hooks";
+import { type Signal } from "@preact/signals";
 
 import type { SupportedMapsCBOR } from "../../../src/cbor.ts";
 
@@ -11,8 +12,7 @@ import { dbReference, mapToZodObject } from "../../src/data.ts";
 
 export const ArticleReferences = (props: {
   articleId: bigint;
-  references: z.infer<typeof dbReference>[];
-  setReferences: (value: z.infer<typeof dbReference>[]) => void;
+  references: Signal<z.infer<typeof dbReference>[]>;
 }) => {
   const [found, setFound] = useState<z.infer<typeof dbReference>[]>([]);
 
@@ -20,9 +20,11 @@ export const ArticleReferences = (props: {
     fetch(
       `/3/articleReference?articleId=${props.articleId}&referenceId=${referenceId}`,
       { method: "DELETE" },
-    ).then(() =>
-      props.setReferences(props.references.filter((r) => r.id !== referenceId)),
-    );
+    ).then(() => {
+      props.references.value = props.references.value.filter(
+        (r) => r.id !== referenceId,
+      );
+    });
 
   const link = (reference: z.infer<typeof dbReference>) => () =>
     fetch(
@@ -32,7 +34,7 @@ export const ArticleReferences = (props: {
         reference_id: reference.id,
       }),
     ).then(() => {
-      props.setReferences([...props.references, reference]);
+      props.references.value = [...props.references.value, reference];
       setFound(found.filter((f) => f.id !== reference.id));
     });
 
@@ -46,7 +48,7 @@ export const ArticleReferences = (props: {
 
     fetch(
       "/2/q/r",
-      cborRequestInit({ q, omit: props.references.map((r) => r.id) }),
+      cborRequestInit({ q, omit: props.references.value.map((r) => r.id) }),
     ).then(async (res) => {
       setFound(
         (cborDecode(await res.bytes()) as SupportedMapsCBOR[]).map((a) => {
@@ -63,7 +65,7 @@ export const ArticleReferences = (props: {
       <h2>Related References</h2>
 
       <ul>
-        {props.references.map((r) => (
+        {props.references.value.map((r) => (
           <p key={r.id}>
             <button
               type="button"

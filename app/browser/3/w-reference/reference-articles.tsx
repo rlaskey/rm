@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { useState } from "preact/hooks";
+import { type Signal } from "@preact/signals";
 
 import type { SupportedMapsCBOR } from "../../../src/cbor.ts";
 
@@ -12,8 +13,7 @@ import { ArticleA } from "../../src/article.tsx";
 
 export const ReferenceArticles = (props: {
   referenceId: bigint;
-  articles: z.infer<typeof dbArticle>[];
-  setArticles: (value: z.infer<typeof dbArticle>[]) => void;
+  articles: Signal<z.infer<typeof dbArticle>[]>;
 }) => {
   const [found, setFound] = useState<z.infer<typeof dbArticle>[]>([]);
 
@@ -21,9 +21,11 @@ export const ReferenceArticles = (props: {
     fetch(
       `/3/articleReference?articleId=${articleId}&referenceId=${props.referenceId}`,
       { method: "DELETE" },
-    ).then(() =>
-      props.setArticles(props.articles.filter((a) => a.id !== articleId)),
-    );
+    ).then(() => {
+      props.articles.value = props.articles.value.filter(
+        (a) => a.id !== articleId,
+      );
+    });
 
   const link = (article: z.infer<typeof dbArticle>) => () =>
     fetch(
@@ -33,7 +35,7 @@ export const ReferenceArticles = (props: {
         reference_id: props.referenceId,
       }),
     ).then(() => {
-      props.setArticles([...props.articles, article]);
+      props.articles.value = [...props.articles.value, article];
       setFound(found.filter((f) => f.id !== article.id));
     });
 
@@ -47,7 +49,7 @@ export const ReferenceArticles = (props: {
 
     fetch(
       "/2/q/a",
-      cborRequestInit({ q, omit: props.articles.map((s) => s.id) }),
+      cborRequestInit({ q, omit: props.articles.value.map((s) => s.id) }),
     ).then(async (res) =>
       setFound(
         (cborDecode(await res.bytes()) as SupportedMapsCBOR[]).map((a) => {
@@ -64,7 +66,7 @@ export const ReferenceArticles = (props: {
       <h2>Related Articles</h2>
 
       <ul>
-        {props.articles.map((a) => (
+        {props.articles.value.map((a) => (
           <p key={a.id}>
             <button
               type="button"
