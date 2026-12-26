@@ -1,12 +1,16 @@
 html {
-  font-family: system-ui, "Georgia", serif;
-  background-color: #f3f3f3;
-  color: #202020;
+  color-scheme: light dark;
 
-  @media (prefers-color-scheme: dark) {
-    background-color: #202020;
-    color: #f3f3f3;
-  }
+  --bg: light-dark(#f3f3f3, #202020);
+  --fg: light-dark(#202020, #f3f3f3);
+  --border: light-dark(#efefef, #242424);
+  --link: light-dark(#0060e0, #10a0a0);
+  --button-bg: light-dark(#0070f0, #007070);
+  --field-border: light-dark(#d0d0d0, #404040);
+
+  font-family: system-ui, "Georgia", serif;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 pre,
@@ -18,6 +22,8 @@ textarea {
 }
 
 body {
+  margin-block-start: 0;
+
   @media screen and (min-width: 37rem) {
     margin-inline: auto;
     width: 37rem;
@@ -25,13 +31,17 @@ body {
 }
 
 header {
-  margin-bottom: 2rem;
+  margin-block-end: 2rem;
 }
 
 menu,
 ul {
+  margin-block: 0;
+  padding-block: 1rem;
+
   padding-inline-start: 1rem;
   text-indent: -1rem;
+
   list-style-type: none;
 }
 
@@ -53,10 +63,7 @@ h3,
 h4,
 h5,
 h6 {
-  border-bottom: 2px solid #efefef;
-  @media (prefers-color-scheme: dark) {
-    border-bottom-color: #242424;
-  }
+  border-bottom: 2px solid var(--border);
 }
 
 h1,
@@ -91,11 +98,8 @@ pre {
 }
 
 a {
-  color: #0060e0;
+  color: var(--link);
   font-size: 18px;
-  @media (prefers-color-scheme: dark) {
-    color: #10a0a0;
-  }
 }
 
 img {
@@ -125,10 +129,7 @@ button {
   color: white;
   margin-inline-end: 0.5rem;
   border: none;
-  background: #0070f0;
-  @media (prefers-color-scheme: dark) {
-    background: #007070;
-  }
+  background: var(--button-bg);
 }
 
 button.danger {
@@ -180,10 +181,7 @@ textarea {
 
   margin-block: 0.5rem 1rem;
   border-width: 1px;
-  border-color: #d0d0d0;
-  @media (prefers-color-scheme: dark) {
-    border-color: #404040;
-  }
+  border-color: var(--field-border);
 }
 
 input:invalid,
