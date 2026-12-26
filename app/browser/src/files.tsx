@@ -125,7 +125,7 @@ export const DisplayFile = (props: {
         </h1>
 
         <p>
-          {(props.file.content_type as string)?.startsWith("image/") ? (
+          {props.file.content_type?.startsWith("image/") ? (
             <img
               className={"pointer" + (fillViewport ? " fill-viewport" : "")}
               src={"/2/bytes/" + props.file.id}
@@ -133,9 +133,9 @@ export const DisplayFile = (props: {
               onPointerUp={imagePointerUp}
               onPointerCancel={imagePointerCancel}
             />
-          ) : (props.file.content_type as string)?.startsWith("audio/") ? (
+          ) : props.file.content_type?.startsWith("audio/") ? (
             <audio controls src={"/2/bytes/" + props.file.id}></audio>
-          ) : (props.file.content_type as string)?.startsWith("video/") ? (
+          ) : props.file.content_type?.startsWith("video/") ? (
             <video controls src={"/2/bytes/" + props.file.id}></video>
           ) : (
             <a href={"/2/bytes/" + props.file.id}>Download</a>

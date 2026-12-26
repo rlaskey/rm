@@ -6,7 +6,7 @@ import { cborRequestInit } from "../../src/cbor-encode.ts";
 import { formToZodObject, mapToZodObject } from "../src/data.ts";
 import { epochSecondsToLocal } from "../src/dates.ts";
 import { Status, statusState } from "../src/status.tsx";
-import { uArticle, useArticle } from "../src/use-article.ts";
+import { unsavedArticle, useArticle } from "../src/use-article.ts";
 
 import { PairArticles } from "./w-article/pair-articles.tsx";
 import { ArticleReferences } from "./w-article/article-references.tsx";
@@ -14,11 +14,9 @@ import { SupportedMapsCBOR } from "../../src/cbor.ts";
 
 export const WriteArticle = () => {
   const { article, articles, references, location } = useArticle();
-
   const [status, setStatus] = useState(statusState());
 
   if (!article.value) return null;
-  const a = article.value;
 
   const publishedNull = (event: Event): void => {
     event.preventDefault();
@@ -45,7 +43,7 @@ export const WriteArticle = () => {
     if (!current) return;
 
     if (current.id) {
-      const sprI = formToZodObject(form, uArticle);
+      const sprI = formToZodObject(form, unsavedArticle);
       if (!sprI.success) {
         setStatus(statusState(sprI.error.message));
         return;
@@ -59,7 +57,7 @@ export const WriteArticle = () => {
           if (!res.ok) throw new Error((await res.text()) || "Save failed.");
           const sprO = mapToZodObject(
             cborDecode(await res.bytes()) as SupportedMapsCBOR,
-            uArticle,
+            unsavedArticle,
           );
           if (!sprO.success) throw new Error(sprO.error.message);
 
@@ -70,7 +68,7 @@ export const WriteArticle = () => {
           setStatus(statusState(String(e.message || e), "error"));
         });
     } else {
-      const sprU = formToZodObject(form, uArticle);
+      const sprU = formToZodObject(form, unsavedArticle);
       if (!sprU.success) {
         setStatus(statusState(sprU.error.message));
         return;
@@ -88,13 +86,21 @@ export const WriteArticle = () => {
 
   return (
     <>
-      <h1>Article{a.id && ": " + String(a.id).padStart(4, "0")}</h1>
-      <form onSubmit={submit}>
-        <textarea required name="words" rows={7} defaultValue={a.words} />
+      <h1>
+        Article
+        {article.value.id && ": " + String(article.value.id).padStart(4, "0")}
+      </h1>
+      <form key={String(article.value.id ?? "new")} onSubmit={submit}>
+        <textarea
+          required
+          name="words"
+          rows={7}
+          defaultValue={article.value.words}
+        />
 
         <div>
           Published.{" "}
-          {a.published !== null ? (
+          {article.value.published !== null ? (
             <>
               <button type="button" className="danger" onClick={publishedNull}>
                 Clear
@@ -102,7 +108,7 @@ export const WriteArticle = () => {
               <input
                 type="datetime-local"
                 name="published"
-                defaultValue={epochSecondsToLocal(a.published)}
+                defaultValue={epochSecondsToLocal(article.value.published)}
               />
             </>
           ) : (
@@ -117,7 +123,11 @@ export const WriteArticle = () => {
 
         <label>
           Title
-          <input type="text" name="title" defaultValue={a.title || ""} />
+          <input
+            type="text"
+            name="title"
+            defaultValue={article.value.title ?? ""}
+          />
         </label>
 
         <Status {...status} />
@@ -126,13 +136,16 @@ export const WriteArticle = () => {
         </p>
       </form>
 
-      {a.id && (
+      {article.value.id && (
         <>
           <hr />
-          <ArticleReferences articleId={a.id} references={references} />
+          <ArticleReferences
+            articleId={article.value.id}
+            references={references}
+          />
 
           <hr />
-          <PairArticles articleId={a.id} articles={articles} />
+          <PairArticles articleId={article.value.id} articles={articles} />
         </>
       )}
     </>

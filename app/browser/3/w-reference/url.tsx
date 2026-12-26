@@ -55,7 +55,7 @@ export const LabeledURLs = (props: {
       <Status {...status} />
 
       {props.labeledURLs.value.map((u) => (
-        <form onSubmit={submit}>
+        <form key={u.id} onSubmit={submit}>
           <input type="hidden" name="originalId" value={u.id} />
 
           <label>

@@ -5,20 +5,20 @@ import { useFile } from "../src/use-file.ts";
 
 export const ReadFile = () => {
   const { file, newer, older } = useFile();
+  if (!file.value) return null;
+
   const location = useLocation();
-  const f = file.value;
 
   return (
-    f?.id && (
-      <>
-        <DisplayFile
-          file={f}
-          newer={newer.value}
-          older={older.value}
-          onNavigate={(id) => location.route("/r/f/" + id)}
-        />
-        <GpsLinks {...f} />
-      </>
-    )
+    <>
+      <DisplayFile
+        file={file.value}
+        newer={newer.value}
+        older={older.value}
+        onNavigate={(id) => location.route("/r/f/" + id)}
+      />
+
+      <GpsLinks {...file.value} />
+    </>
   );
 };

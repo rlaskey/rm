@@ -3,18 +3,21 @@ import { epochSecondsToLocal } from "../src/dates.ts";
 import { useArticle } from "../src/use-article.ts";
 
 export const ReadArticle = () => {
-  const { article, references, articles } = useArticle();
+  const { article, articles, references } = useArticle();
   if (!article.value) return null;
-  const a = article.value;
 
   return (
     <>
-      <h1>{a.title || "Article #" + String(a.id).padStart(4, "0")}</h1>
+      <h1>
+        {article.value.title ||
+          "Article #" + String(article.value.id).padStart(4, "0")}
+      </h1>
       <h2>
-        {epochSecondsToLocal(a.published || 0n).replace("T", " ") || "DRAFT"}
+        {epochSecondsToLocal(article.value.published || 0n).replace("T", " ") ||
+          "DRAFT"}
       </h2>
 
-      <pre>{a.words}</pre>
+      <pre>{article.value.words}</pre>
 
       {references.value.length > 0 && (
         <>

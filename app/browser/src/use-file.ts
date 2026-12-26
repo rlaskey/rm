@@ -19,18 +19,32 @@ export const useFile = (prefix: string = "/2/file/") => {
   const location = useLocation();
 
   useEffect(() => {
+    const ac = new AbortController();
+
+    file.value = null;
+
     if (route.params.id) {
-      fetch(prefix + route.params.id).then(async (res) => {
-        const r = cborDecode(await res.bytes()) as SupportedMapsCBOR;
-        const spr = mapToZodObject(r.get("file") as SupportedMapsCBOR, dbFile);
-        if (!spr.success) throw new Error(spr.error.message);
-        file.value = spr.data;
-        const n = r.get("newer") as bigint | undefined;
-        const o = r.get("older") as bigint | undefined;
-        newer.value = n == null ? undefined : BigInt(n);
-        older.value = o == null ? undefined : BigInt(o);
-      });
+      fetch(prefix + route.params.id, { signal: ac.signal })
+        .then(async (res) => {
+          const r = cborDecode(await res.bytes()) as SupportedMapsCBOR;
+
+          const spr = mapToZodObject(
+            r.get("file") as SupportedMapsCBOR,
+            dbFile,
+          );
+          if (!spr.success) throw new Error(spr.error.message);
+          file.value = spr.data;
+          const n = r.get("newer") as bigint | undefined;
+          const o = r.get("older") as bigint | undefined;
+          newer.value = n == null ? undefined : BigInt(n);
+          older.value = o == null ? undefined : BigInt(o);
+        })
+        .catch((e) => {
+          if (!ac.signal.aborted) throw e;
+        });
     }
+
+    return () => ac.abort();
   }, [location.url]);
 
   return { file, newer, older };

@@ -17,18 +17,19 @@ export const WriteReference = () => {
     useReference();
   const [status, setStatus] = useState(statusState());
 
+  if (!reference.value) return null;
+
   const submit = (event: Event) => {
     event.preventDefault();
     setStatus(statusState(""));
     const form = event.currentTarget as HTMLFormElement;
-    const current = reference.value;
 
-    if (current?.id) {
+    if (reference.value?.id) {
       const sprI = formToZodObject(form, dbReference.omit({ id: true }));
       if (!sprI.success) return setStatus(statusState(sprI.error.message));
 
       fetch(
-        "/3/reference/" + String(BigInt(current.id as number | bigint)),
+        "/3/reference/" + String(BigInt(reference.value.id as number | bigint)),
         cborRequestInit(sprI.data),
       )
         .then(async (res) => {
@@ -57,15 +58,22 @@ export const WriteReference = () => {
     }
   };
 
-  const r = reference.value;
-
   return (
     <>
-      <h1>Reference{r && ": " + String(r.id).padStart(4, "0")}</h1>
-      <form onSubmit={submit}>
+      <h1>
+        Reference
+        {reference.value.id &&
+          ": " + String(reference.value.id).padStart(4, "0")}
+      </h1>
+      <form key={String(reference.value.id ?? "new")} onSubmit={submit}>
         <label>
           Name
-          <input type="text" required name="name" defaultValue={r?.name} />
+          <input
+            type="text"
+            required
+            name="name"
+            defaultValue={reference.value.name}
+          />
         </label>
 
         <Status {...status} />
@@ -74,16 +82,25 @@ export const WriteReference = () => {
         </p>
       </form>
 
-      {r && (
+      {reference.value.id && (
         <>
           <hr />
-          <LabeledURLs referenceId={r.id} labeledURLs={labeledURLs} />
+          <LabeledURLs
+            referenceId={reference.value.id}
+            labeledURLs={labeledURLs}
+          />
 
           <hr />
-          <ReferenceArticles referenceId={r.id} articles={articles} />
+          <ReferenceArticles
+            referenceId={reference.value.id}
+            articles={articles}
+          />
 
           <hr />
-          <PairReferences referenceId={BigInt(r.id)} references={references} />
+          <PairReferences
+            referenceId={BigInt(reference.value.id)}
+            references={references}
+          />
         </>
       )}
     </>

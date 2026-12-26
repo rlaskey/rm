@@ -16,7 +16,6 @@ export const WriteFile = () => {
   const [status, setStatus] = useState(statusState());
 
   if (!file.value?.id) return;
-  const f = file.value;
 
   const createdNull = (event: Event): void => {
     event.preventDefault();
@@ -75,16 +74,20 @@ export const WriteFile = () => {
 
   return (
     <>
-      <DisplayFile file={f} />
+      <DisplayFile file={file.value} />
       <form onSubmit={submit}>
         <label>
           Title
-          <input type="text" name="title" defaultValue={f.title as string} />
+          <input
+            type="text"
+            name="title"
+            defaultValue={file.value.title ?? ""}
+          />
         </label>
 
         <label>
           Name
-          <input type="text" name="name" defaultValue={f.name || ""} />
+          <input type="text" name="name" defaultValue={file.value.name ?? ""} />
         </label>
 
         <div>
@@ -92,22 +95,22 @@ export const WriteFile = () => {
           <select
             className="inline"
             name="show_created"
-            value={f.show_created == null ? "" : String(f.show_created)}
+            value={String(file.value.show_created ?? "")}
           >
             <option value="">Show?</option>
             <option value="0">Hidden</option>
             <option value="1">Shown</option>
           </select>{" "}
-          {f.created != null ? (
+          {file.value.created != null ? (
             <>
               <button type="button" className="danger" onClick={createdNull}>
                 Clear
               </button>
-              {epochSecondsToUTC(f.created)} UTC
+              {epochSecondsToUTC(file.value.created)} UTC
               <input
                 type="datetime-local"
                 name="created"
-                defaultValue={epochSecondsToLocal(f.created)}
+                defaultValue={epochSecondsToLocal(file.value.created)}
               />
             </>
           ) : (
@@ -125,14 +128,14 @@ export const WriteFile = () => {
           <select
             className="inline"
             name="show_gps"
-            value={f.show_gps == null ? "" : String(f.show_gps)}
+            value={String(file.value.show_gps ?? "")}
           >
             <option value="">Show?</option>
             <option value="0">Hidden</option>
             <option value="1">Shown</option>
           </select>
         </div>
-        <GpsLinks {...f} />
+        <GpsLinks {...file.value} />
 
         <Status {...status} />
         <p>
@@ -142,7 +145,7 @@ export const WriteFile = () => {
 
       <hr />
 
-      <UploadFile id={f.id as bigint} />
+      <UploadFile id={file.value.id as bigint} />
     </>
   );
 };

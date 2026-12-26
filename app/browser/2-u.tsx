@@ -70,17 +70,25 @@ const User = () => {
   const [status, setStatus] = useState(statusState());
 
   useEffect(() => {
-    fetch("/2/me").then(async (res) => {
-      const d = cborDecode(await res.bytes()) as Map<
-        string,
-        string | boolean | string[]
-      >;
-      me.value = {
-        name: d.get("name") as string,
-        write: d.get("write") as boolean,
-      };
-      passkeys.value = d.get("passkeys") as string[];
-    });
+    const ac = new AbortController();
+
+    fetch("/2/me", { signal: ac.signal })
+      .then(async (res) => {
+        const d = cborDecode(await res.bytes()) as Map<
+          string,
+          string | boolean | string[]
+        >;
+        me.value = {
+          name: d.get("name") as string,
+          write: d.get("write") as boolean,
+        };
+        passkeys.value = d.get("passkeys") as string[];
+      })
+      .catch((e) => {
+        if (!ac.signal.aborted) throw e;
+      });
+
+    return () => ac.abort();
   }, []);
 
   const updateName = (event: Event) => {
