@@ -52,25 +52,25 @@ export const PublishedArticles = (props: {
   return (
     <>
       <h2>Articles: Published</h2>
-      <menu role="list">
-        {props.published.slice(0, SELECT_LIMIT).map((a) => (
-          <li key={a.id}>
-            <ArticleA prefix={props.prefix} a={a} />
-          </li>
-        ))}
-      </menu>
-      <p>
-        {!!props.backPublished && (
-          <button type="button" onClick={goBack}>
-            Newer
-          </button>
-        )}
-        {props.published.length > SELECT_LIMIT && (
-          <button type="button" onClick={goForth}>
-            Older
-          </button>
-        )}
-      </p>
+      <div className="pager">
+        <button type="button" disabled={!props.backPublished} onClick={goBack}>
+          Newer
+        </button>
+        <button
+          type="button"
+          disabled={props.published.length <= SELECT_LIMIT}
+          onClick={goForth}
+        >
+          Older
+        </button>
+        <menu role="list">
+          {props.published.slice(0, SELECT_LIMIT).map((a) => (
+            <li key={a.id}>
+              <ArticleA prefix={props.prefix} a={a} />
+            </li>
+          ))}
+        </menu>
+      </div>
     </>
   );
 };
@@ -102,25 +102,25 @@ export const DraftArticles = (props: {
   return (
     <>
       <h2>Articles: Drafts</h2>
-      <menu role="list">
-        {props.drafts.slice(0, SELECT_LIMIT).map((a) => (
-          <li key={a.id}>
-            <ArticleA prefix={props.prefix} a={a} />
-          </li>
-        ))}
-      </menu>
-      <p>
-        {props.backDraft > 0n && (
-          <button type="button" onClick={goBack}>
-            Older
-          </button>
-        )}
-        {props.drafts.length > SELECT_LIMIT && (
-          <button type="button" onClick={goForth}>
-            Newer
-          </button>
-        )}
-      </p>
+      <div className="pager">
+        <button type="button" disabled={props.backDraft <= 0n} onClick={goBack}>
+          Older
+        </button>
+        <button
+          type="button"
+          disabled={props.drafts.length <= SELECT_LIMIT}
+          onClick={goForth}
+        >
+          Newer
+        </button>
+        <menu role="list">
+          {props.drafts.slice(0, SELECT_LIMIT).map((a) => (
+            <li key={a.id}>
+              <ArticleA prefix={props.prefix} a={a} />
+            </li>
+          ))}
+        </menu>
+      </div>
     </>
   );
 };

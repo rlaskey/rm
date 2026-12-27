@@ -32,26 +32,26 @@ export const References = (props: {
   return (
     <>
       <h2>References</h2>
-      <menu role="list">
-        {props.references.slice(0, SELECT_LIMIT).map((r) => (
-          <li key={r.id}>
-            <a href={props.prefix + r.id}>#{String(r.id).padStart(4, "0")}</a>{" "}
-            {r.name}
-          </li>
-        ))}
-      </menu>
-      <p>
-        {!!props.backReference && (
-          <button type="button" onClick={goBack}>
-            Newer
-          </button>
-        )}
-        {props.references.length > SELECT_LIMIT && (
-          <button type="button" onClick={goForth}>
-            Older
-          </button>
-        )}
-      </p>
+      <div className="pager">
+        <button type="button" disabled={!props.backReference} onClick={goBack}>
+          Newer
+        </button>
+        <button
+          type="button"
+          disabled={props.references.length <= SELECT_LIMIT}
+          onClick={goForth}
+        >
+          Older
+        </button>
+        <menu role="list">
+          {props.references.slice(0, SELECT_LIMIT).map((r) => (
+            <li key={r.id}>
+              <a href={props.prefix + r.id}>#{String(r.id).padStart(4, "0")}</a>{" "}
+              {r.name}
+            </li>
+          ))}
+        </menu>
+      </div>
     </>
   );
 };

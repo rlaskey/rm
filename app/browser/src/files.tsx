@@ -180,27 +180,27 @@ export const Files = (props: {
   return (
     <>
       <h2>Files</h2>
-      <menu role="list">
-        {props.files.slice(0, SELECT_LIMIT).map((f) => (
-          <li key={f.id}>
-            <a href={props.prefix + f.id}>#{String(f.id).padStart(4, "0")}</a>{" "}
-            {f.content_type && " -- " + f.content_type}
-            {f.title && " -- " + f.title}
-          </li>
-        ))}
-      </menu>
-      <p>
-        {!!props.backFile && (
-          <button type="button" onClick={goBack}>
-            Newer
-          </button>
-        )}
-        {props.files.length > SELECT_LIMIT && (
-          <button type="button" onClick={goForth}>
-            Older
-          </button>
-        )}
-      </p>
+      <div className="pager">
+        <button type="button" disabled={!props.backFile} onClick={goBack}>
+          Newer
+        </button>
+        <button
+          type="button"
+          disabled={props.files.length <= SELECT_LIMIT}
+          onClick={goForth}
+        >
+          Older
+        </button>
+        <menu role="list">
+          {props.files.slice(0, SELECT_LIMIT).map((f) => (
+            <li key={f.id}>
+              <a href={props.prefix + f.id}>#{String(f.id).padStart(4, "0")}</a>{" "}
+              {f.content_type && " -- " + f.content_type}
+              {f.title && " -- " + f.title}
+            </li>
+          ))}
+        </menu>
+      </div>
     </>
   );
 };

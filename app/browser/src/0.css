@@ -104,16 +104,14 @@ a {
 
 img {
   max-width: 100%;
-  margin-inline: auto;
   border-radius: 0.25rem;
 }
 
 .fill-viewport {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
+  width: 100svw;
+  height: 100svh;
   object-fit: contain;
   background-color: #202020;
   border-radius: 0;
@@ -130,14 +128,40 @@ button {
   margin-inline-end: 0.5rem;
   border: none;
   background: var(--button-bg);
+
+  &.danger {
+    background: #e00000;
+  }
 }
 
-button.danger {
-  background: #e00000;
+.pager {
+  display: flex;
+  gap: 0.5rem;
+
+  & > button {
+    display: flex;
+    margin-inline-end: 0;
+    writing-mode: vertical-lr;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  & > menu {
+    flex: 1;
+    min-width: 0;
+    padding-block: 0;
+  }
 }
 
 summary {
-  margin-bottom: 0.5rem;
+  margin-block-end: 0.5rem;
+
+  &::marker {
+    content: "ℹ️";
+  }
 }
 
 summary,
@@ -184,13 +208,9 @@ textarea {
   border-color: var(--field-border);
 }
 
-input:invalid,
-textarea:invalid {
+input:user-invalid,
+textarea:user-invalid {
   outline: 1px solid #e04040;
-}
-
-summary::marker {
-  content: "ℹ️";
 }
 
 .info,
