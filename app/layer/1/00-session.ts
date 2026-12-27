@@ -7,8 +7,9 @@ import { COOKIE_NAME, timestampSeconds } from "../../src/session.ts";
 import { client } from "../../src/sqlite.ts";
 import { getState } from "../../src/state.ts";
 
-const SECONDS_IN_DAY = 60 * 60 * 24;
-const MAX_AGE_DAYS = 79;
+export const SECONDS_IN_DAY = 60 * 60 * 24;
+export const MAX_AGE_DAYS = 79;
+export const UPDATED_AT_REFRESH_DAYS = 7;
 const NO_SESSION = cborEncode(undefined);
 
 export const session: Middleware = async (ctx, next) => {
@@ -25,7 +26,10 @@ export const session: Middleware = async (ctx, next) => {
   }
 
   const now = timestampSeconds();
-  if (now - ctx.state.session.updated_at > SECONDS_IN_DAY * 7) {
+  if (
+    now - ctx.state.session.updated_at >
+    SECONDS_IN_DAY * UPDATED_AT_REFRESH_DAYS
+  ) {
     ctx.state.session.updated_at = now;
   }
 

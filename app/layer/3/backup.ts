@@ -6,8 +6,14 @@ import { zeroPad } from "../../browser/src/dates.ts";
 
 import { joinUint8Arrays } from "../../src/bytes.ts";
 import { type Middleware } from "../../src/framework.ts";
+import { timestampSeconds } from "../../src/session.ts";
 import { client } from "../../src/sqlite.ts";
 import { PutObjectCommand, s3 } from "../../src/s3.ts";
+import {
+  MAX_AGE_DAYS,
+  SECONDS_IN_DAY,
+  UPDATED_AT_REFRESH_DAYS,
+} from "../1/00-session.ts";
 
 const gz = async (path: string): Promise<Uint8Array> => {
   const stream = new CompressionStream("gzip");
@@ -36,6 +42,14 @@ export const doBackup: Middleware = async (ctx, _) => {
   const t = join(dir, "db.sqlite");
 
   try {
+    await client.execute({
+      sql: "DELETE FROM session WHERE updated_at < ?",
+      args: [
+        timestampSeconds() -
+          (MAX_AGE_DAYS + UPDATED_AT_REFRESH_DAYS) * SECONDS_IN_DAY,
+      ],
+    });
+
     await client.execute(`VACUUM INTO '${t}'`);
 
     const now = new Date();
