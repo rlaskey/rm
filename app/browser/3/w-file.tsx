@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { z } from "zod";
 
 import { cborDecode } from "../../src/cbor-decode.ts";
 import { cborRequestInit } from "../../src/cbor-encode.ts";
@@ -7,9 +8,40 @@ import { dbFile, formToZodObject, mapToZodObject } from "../src/data.ts";
 import { epochSecondsToLocal, epochSecondsToUTC } from "../src/dates.ts";
 import { Status, statusState } from "../src/status.tsx";
 import { useFile } from "../src/use-file.ts";
-import { DisplayFile, GpsLinks } from "../src/files.tsx";
+import { GpsLinks } from "../src/files.tsx";
 import { UploadFile } from "./w-file/upload-file.tsx";
 import { SupportedMapsCBOR } from "../../src/cbor.ts";
+
+const DisplayFile = (props: { file: z.infer<typeof dbFile> }) => {
+  const [fillViewport, setFillViewport] = useState(false);
+
+  if (!props.file.id) return null;
+
+  return (
+    <>
+      <h1>
+        File{props.file.id && ": " + String(props.file.id).padStart(4, "0")}
+        {props.file.title && " -- " + props.file.title}
+      </h1>
+
+      <p>
+        {props.file.content_type?.startsWith("image/") ? (
+          <img
+            className={"pointer" + (fillViewport ? " fill-viewport" : "")}
+            src={"/2/bytes/" + props.file.id}
+            onClick={() => setFillViewport((v) => !v)}
+          />
+        ) : props.file.content_type?.startsWith("audio/") ? (
+          <audio controls src={"/2/bytes/" + props.file.id}></audio>
+        ) : props.file.content_type?.startsWith("video/") ? (
+          <video controls src={"/2/bytes/" + props.file.id}></video>
+        ) : (
+          <a href={"/2/bytes/" + props.file.id}>Download</a>
+        )}
+      </p>
+    </>
+  );
+};
 
 export const WriteFile = () => {
   const { file } = useFile("/3/file/");
@@ -133,9 +165,9 @@ export const WriteFile = () => {
             <option value="">Show?</option>
             <option value="0">Hidden</option>
             <option value="1">Shown</option>
-          </select>
+          </select>{" "}
+          <GpsLinks {...file.value} />
         </div>
-        <GpsLinks {...file.value} />
 
         <Status {...status} />
         <p>
